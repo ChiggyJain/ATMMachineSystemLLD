@@ -6,9 +6,6 @@ import uuid
 import copy
 
 
-# Why str, Enum
-# JSON serialization works directly
-# No need to manually convert .value
 class ATMStatus(str, Enum):
     IDLE = "IDLE"
     CARD_INSERTED = "CARD_INSERTED"
@@ -122,6 +119,8 @@ class ATMRepository:
         self.atm_dict[atm_id].setATMStatus(newStatus)
 
     
+# state pattern implementation for atm states, each state will have its own class and will implement the ATMState interface, 
+# this will help in managing the state transitions and operations based on the current state of the atm machine    
 class ATMState(ABC):
 
     @abstractmethod
@@ -281,6 +280,8 @@ class DispenseCashState(ATMState):
         return ATMStatus.DISPENSE_CASH
 
 
+# abstract class for cash dispenser, this will be used to create concrete classes 
+# for each denomination of cash dispenser, and a chain of responsibility will be created to dispense cash based on the available denominations in the atm
 class CashDispenser(ABC):
 
     @abstractmethod
@@ -371,6 +372,8 @@ class OneHunderedDispenser(CashDispenser):
             self.nextCashDispenser.dispense(atm_class_obj, remainder)
 
 
+# builder class to create the chain of responsibility for cash dispensers, 
+# this will be used in the DispenseCashState class to dispense cash based on the available denominations in the atm
 class CashDispenserChainBuilder:
 
     @staticmethod
@@ -383,7 +386,8 @@ class CashDispenserChainBuilder:
         return twoThousandDispenser
 
 
-
+# factory class to return the current state object based on the atm status, this will be used in the ATMMachine 
+# class to set the current state object and perform operations accordingly
 class ATMStateFactory:
         
     @staticmethod
@@ -400,7 +404,8 @@ class ATMStateFactory:
             raise ValueError("Invalid ATM status")
         
 
-
+# class at machine level to interact with the atm, this will have the state object 
+# and atm repository object to perform operations and update states accordingly    
 class ATMMachine():
 
     def __init__(self, atmId: str, atm_repository_class_obj: ATMRepository):
@@ -446,6 +451,7 @@ def Demo():
     atm_repository_class_obj.saveATM(atm_class_obj1)
     atm_repository_class_obj.saveATM(atm_class_obj1)
 
+    # atm machine object to perform operations, this will interact with the atm repository to get the atm details and perform operations accordingly
     atm_machine_class_obj1 = ATMMachine("ATM2", atm_repository_class_obj)
     atm_machine_class_obj1.insertCard(card_class_obj)
     atm_machine_class_obj1.enterPin("1234")
